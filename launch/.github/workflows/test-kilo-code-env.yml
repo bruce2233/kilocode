@@ -1,0 +1,105 @@
+name: Test Kilo Code Safe Environment
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-docker-environment:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build Docker image
+      run: |
+        docker build -t kilo-code-test .
+      
+    - name: Run container
+      run: |
+        docker run -d --name kilo-code-test-container \
+          -v ${{ github.workspace }}:/workspace \
+          kilo-code-test tail -f /dev/null
+
+    - name: Test non-root user
+      run: |
+        USER=$(docker exec kilo-code-test-container whoami)
+        echo "Container user: $USER"
+        if [ "$USER" != "kilo" ]; then
+          echo "❌ 错误：容器应该以非root用户运行"
+          exit 1
+        fi
+        echo "✅ 容器以非root用户运行"
+
+    - name: Test file sync
+      run: |
+        # 在主机创建测试文件
+        echo "CI测试文件" > ci-test-file.txt
+        
+        # 验证文件在容器中可见
+        docker exec kilo-code-test-container ls -la /workspace/ci-test-file.txt
+        
+        # 在容器中创建文件
+        docker exec kilo-code-test-container sh -c 'echo "从容器创建" > /workspace/from-container-ci.txt'
+        
+        # 验证文件在主机可见
+        if [ ! -f "from-container-ci.txt" ]; then
+          echo "❌ 错误：文件同步失败"
+          exit 1
+        fi
+        echo "✅ 文件同步正常"
+
+    - name: Test Node.js environment
+      run: |
+        docker exec kilo-code-test-container node --version
+        docker exec kilo-code-test-container npm --version
+        echo "✅ Node.js环境正常"
+
+    - name: Test npm install
+      run: |
+        docker exec kilo-code-test-container sh -c 'cd /workspace/test-project && npm install'
+        echo "✅ npm安装正常"
+
+    - name: Test project execution
+      run: |
+        OUTPUT=$(docker exec kilo-code-test-container sh -c 'cd /workspace/test-project && node index.js')
+        echo "$OUTPUT"
+        if echo "$OUTPUT" | grep -q "隔离环境测试成功"; then
+          echo "✅ 项目执行正常"
+        else
+          echo "❌ 错误：项目执行失败"
+          exit 1
+        fi
+
+    - name: Cleanup
+      if: always()
+      run: |
+        docker stop kilo-code-test-container
+        docker rm kilo-code-test-container
+        docker rmi kilo-code-test
+
+  test-startup-script:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Make script executable
+      run: chmod +x start-safe-env.sh
+
+    - name: Test startup script syntax
+      run: |
+        bash -n start-safe-env.sh
+        echo "✅ 启动脚本语法检查通过"
+
+    - name: Test docker-compose syntax
+      run: |
+        docker-compose config
+        echo "✅ docker-compose配置检查通过"

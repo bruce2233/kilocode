@@ -8,6 +8,7 @@ import executeCommand from "./execute_command"
 import fetchInstructions from "./fetch_instructions"
 import generateImage from "./generate_image"
 import insertContent from "./insert_content"
+import dockerCompose from "./docker_compose"
 import listCodeDefinitionNames from "./list_code_definition_names"
 import listFiles from "./list_files"
 import newTask from "./new_task"
@@ -31,6 +32,7 @@ export const nativeTools = [
 	fetchInstructions,
 	generateImage,
 	insertContent,
+	dockerCompose,
 	listCodeDefinitionNames,
 	listFiles,
 	newTask,

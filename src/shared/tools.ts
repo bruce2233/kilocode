@@ -178,6 +178,11 @@ export interface RunSlashCommandToolUse extends ToolUse {
 	params: Partial<Pick<Record<ToolParamName, string>, "command" | "args">>
 }
 
+export interface DockerComposeToolUse extends ToolUse {
+	name: "docker_compose"
+	params: Partial<Pick<Record<ToolParamName, string>, "action" | "args" | "path">>
+}
+
 // kilocode_change start: Morph fast apply
 export interface EditFileToolUse extends ToolUse {
 	name: "edit_file"
@@ -221,6 +226,7 @@ export const TOOL_DISPLAY_NAMES: Record<ToolName, string> = {
 	update_todo_list: "update todo list",
 	run_slash_command: "run slash command",
 	generate_image: "generate images",
+	docker_compose: "manage docker compose",
 } as const
 
 // Define available tool groups.
@@ -249,7 +255,7 @@ export const TOOL_GROUPS: Record<ToolGroup, ToolGroupConfig> = {
 		tools: ["browser_action"],
 	},
 	command: {
-		tools: ["execute_command"],
+		tools: ["execute_command", "docker_compose"],
 	},
 	mcp: {
 		tools: ["use_mcp_tool", "access_mcp_resource"],

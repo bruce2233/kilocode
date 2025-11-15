@@ -95,7 +95,15 @@ function getGlobalKilocodeBackendUrl(): string {
  * In production: https://kilocode.ai
  */
 export function getAppUrl(path: string = ""): string {
-	return new URL(path, getGlobalKilocodeBackendUrl()).toString()
+	const trimmed = path?.trim() ?? ""
+	const base = getGlobalKilocodeBackendUrl()
+	const target = new URL(trimmed || "/", base)
+
+	if (trimmed === "" || trimmed === "/") {
+		return target.origin
+	}
+
+	return target.toString()
 }
 
 /**

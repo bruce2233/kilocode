@@ -1,0 +1,44 @@
+services:
+  kilo-code-project:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kilo-code-project
+    volumes:
+      # 挂载当前目录到容器工作区
+      - .:/workspace
+      # 持久化npm缓存
+      - npm-cache:/workspace/.npm
+      # 持久化npm全局包
+      - npm-global:/workspace/.npm-global
+    working_dir: /workspace
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    # 网络隔离
+    networks:
+      - kilo-code-network
+    # 环境变量
+    environment:
+      - NODE_ENV=development
+      - NPM_CONFIG_PREFIX=/workspace/.npm-global
+      - PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/workspace/.npm-global/bin
+    # 保持容器运行
+    tty: true
+    stdin_open: true
+    # 重启策略
+    restart: unless-stopped
+
+volumes:
+  npm-cache:
+  npm-global:
+
+networks:
+  kilo-code-network:
+    driver: bridge

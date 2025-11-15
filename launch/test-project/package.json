@@ -1,0 +1,17 @@
+{
+	"name": "test-kilo-code-project",
+	"version": "1.0.0",
+	"description": "测试Kilo Code隔离环境的项目",
+	"main": "index.js",
+	"scripts": {
+		"start": "node index.js",
+		"test": "echo \"测试通过！\" && exit 0"
+	},
+	"keywords": [
+		"test",
+		"kilo-code",
+		"docker"
+	],
+	"author": "Kilo Code User",
+	"license": "MIT"
+}
